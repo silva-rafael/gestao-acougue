@@ -1,0 +1,286 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Meat cut or butcher shop item displayed in POS and online storefront (no PII or cost secrets).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "sku": { "type": "string", "minLength": 1, "maxLength": 24, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["bovinos", "suinos", "aves", "linguicas", "kits"] },
+        "unit": { "type": "string", "enum": ["kg", "un"] },
+        "price": { "type": "number" },
+        "stock": { "type": "number" },
+        "minStock": { "type": "number" },
+        "description": { "type": "string", "maxLength": 300 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "active": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "sku", "category", "unit", "price", "stock", "minStock", "description", "imageUrl", "active", "featured", "createdAt", "updatedAt"]
+    },
+    "ProductCost": {
+      "title": "ProductCost",
+      "description": "Wholesale cost price and supplier info restricted to staff/managers.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "costPrice": { "type": "number" },
+        "supplier": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "costPrice", "supplier", "updatedAt"]
+    },
+    "StoreConfig": {
+      "title": "StoreConfig",
+      "description": "Public storefront settings including WhatsApp business number, Pix key, and delivery rules.",
+      "type": "object",
+      "properties": {
+        "shopName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "whatsappNumber": { "type": "string", "minLength": 8, "maxLength": 20, "pattern": "^[0-9]{8,20}$" },
+        "pixKey": { "type": "string", "maxLength": 120 },
+        "pixKeyType": { "type": "string", "enum": ["cpf", "cnpj", "email", "phone", "random"] },
+        "pixReceiverName": { "type": "string", "maxLength": 80 },
+        "address": { "type": "string", "maxLength": 200 },
+        "openingHours": { "type": "string", "maxLength": 120 },
+        "deliveryFee": { "type": "number" },
+        "freeDeliveryMin": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["shopName", "whatsappNumber", "pixKey", "pixKeyType", "pixReceiverName", "address", "openingHours", "deliveryFee", "freeDeliveryMin", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Butcher shop customer record with PII and purchase history metrics (staff-only).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "phone": { "type": "string", "minLength": 8, "maxLength": 20, "pattern": "^[0-9]{8,20}$" },
+        "address": { "type": "string", "maxLength": 200 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "totalSpent": { "type": "number" },
+        "totalPurchases": { "type": "number" },
+        "openFiadoTotal": { "type": "number" },
+        "lastPurchaseDate": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "phone", "address", "notes", "totalSpent", "totalPurchases", "openFiadoTotal", "lastPurchaseDate", "createdAt", "updatedAt"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "Completed POS or confirmed online sale record.",
+      "type": "object",
+      "properties": {
+        "saleNumber": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "channel": { "type": "string", "enum": ["balcao", "online"] },
+        "paymentMethod": { "type": "string", "enum": ["pix", "dinheiro", "cartao", "fiado"] },
+        "cashReceived": { "type": "number" },
+        "changeGiven": { "type": "number" },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "total": { "type": "number" },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 80 },
+        "operatorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "operatorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "itemCount": { "type": "number" },
+        "itemsSummary": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["saleNumber", "dateKey", "channel", "paymentMethod", "cashReceived", "changeGiven", "subtotal", "discount", "total", "customerId", "customerName", "operatorUid", "operatorName", "itemCount", "itemsSummary", "createdAt"]
+    },
+    "SaleItem": {
+      "title": "SaleItem",
+      "description": "Line item inside a Sale subcollection.",
+      "type": "object",
+      "properties": {
+        "saleId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "unit": { "type": "string", "enum": ["kg", "un"] },
+        "quantity": { "type": "number" },
+        "unitPrice": { "type": "number" },
+        "lineTotal": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["saleId", "productId", "productName", "unit", "quantity", "unitPrice", "lineTotal", "createdAt"]
+    },
+    "Fiado": {
+      "title": "Fiado",
+      "description": "Customer credit ledger entry with due date and payment status.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "customerPhone": { "type": "string", "minLength": 8, "maxLength": 20, "pattern": "^[0-9]{8,20}$" },
+        "saleId": { "type": "string", "maxLength": 128 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 250 },
+        "originalAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "remainingAmount": { "type": "number" },
+        "dueDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "status": { "type": "string", "enum": ["pending", "partial", "paid"] },
+        "lastReminderAt": { "type": "string", "maxLength": 32 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "customerName", "customerPhone", "saleId", "description", "originalAmount", "paidAmount", "remainingAmount", "dueDate", "status", "lastReminderAt", "createdBy", "createdAt", "updatedAt"]
+    },
+    "OnlineOrder": {
+      "title": "OnlineOrder",
+      "description": "Order submitted from the digital storefront by a verified authenticated customer.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "customerPhone": { "type": "string", "minLength": 8, "maxLength": 20, "pattern": "^[0-9]{8,20}$" },
+        "deliveryType": { "type": "string", "enum": ["entrega", "retirada"] },
+        "address": { "type": "string", "maxLength": 200 },
+        "paymentMethod": { "type": "string", "enum": ["pix", "dinheiro", "cartao"] },
+        "notes": { "type": "string", "maxLength": 300 },
+        "itemCount": { "type": "number" },
+        "itemsSummary": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "subtotal": { "type": "number" },
+        "deliveryFee": { "type": "number" },
+        "total": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "preparing", "ready", "completed", "cancelled"] },
+        "stockDeducted": { "type": "boolean" },
+        "receiptSentViaWhatsApp": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "customerUid", "customerName", "customerPhone", "deliveryType", "address", "paymentMethod", "notes", "itemCount", "itemsSummary", "subtotal", "deliveryFee", "total", "status", "stockDeducted", "receiptSentViaWhatsApp", "createdAt", "updatedAt"]
+    },
+    "OnlineOrderItem": {
+      "title": "OnlineOrderItem",
+      "description": "Line item inside an OnlineOrder subcollection.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "unit": { "type": "string", "enum": ["kg", "un"] },
+        "quantity": { "type": "number" },
+        "unitPrice": { "type": "number" },
+        "lineTotal": { "type": "number" }
+      },
+      "required": ["orderId", "productId", "productName", "unit", "quantity", "unitPrice", "lineTotal"]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Audit log of stock entries, sales deductions, and adjustments.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "type": { "type": "string", "enum": ["entrada", "venda", "ajuste", "perda"] },
+        "quantityDelta": { "type": "number" },
+        "note": { "type": "string", "maxLength": 200 },
+        "operatorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "operatorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "productName", "type", "quantityDelta", "note", "operatorUid", "operatorName", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private profile for an authenticated user (no self-assigned RBAC fields).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 80 },
+        "email": { "type": "string", "maxLength": 120 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "photoURL", "createdAt", "updatedAt"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Authorized butcher shop operator or manager record managed solely by admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["manager", "cashier"] },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "role", "active", "createdAt", "updatedAt"]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Elevated admin marker document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Public butcher product catalog with real-time stock counts."
+    },
+    "/productCosts/{productId}": {
+      "schema": { "$ref": "#/entities/ProductCost" },
+      "description": "Wholesale cost and supplier details for products (staff-only)."
+    },
+    "/storeConfig/{configId}": {
+      "schema": { "$ref": "#/entities/StoreConfig" },
+      "description": "Storefront public configuration (WhatsApp number, Pix key, delivery rules)."
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Customer directory and purchase/fiado metrics (staff-only)."
+    },
+    "/sales/{saleId}": {
+      "schema": { "$ref": "#/entities/Sale" },
+      "description": "POS and confirmed online sales records (staff-only)."
+    },
+    "/sales/{saleId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/SaleItem" },
+      "description": "Line items belonging to a sale."
+    },
+    "/fiados/{fiadoId}": {
+      "schema": { "$ref": "#/entities/Fiado" },
+      "description": "Customer fiado/credit ledger entries (staff-only)."
+    },
+    "/onlineOrders/{orderId}": {
+      "schema": { "$ref": "#/entities/OnlineOrder" },
+      "description": "Digital storefront orders placed by authenticated customers."
+    },
+    "/onlineOrders/{orderId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/OnlineOrderItem" },
+      "description": "Line items belonging to an online order."
+    },
+    "/stockMovements/{movementId}": {
+      "schema": { "$ref": "#/entities/StockMovement" },
+      "description": "Stock audit log entries (staff-only)."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles."
+    },
+    "/staff/{uid}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Staff operators and managers authorized by admins."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Admin role documents."
+    }
+  }
+}

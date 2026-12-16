@@ -1,0 +1,8 @@
+{
+  "name": "Açougue \u0026 Gestão",
+  "description": "Sistema completo de gestão de açougue com PDV offline, controle de estoque em tempo real, fiados via WhatsApp, relatórios gerenciais e vitrine digital.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
